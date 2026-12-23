@@ -445,7 +445,7 @@ cv_MRF_diag <- function(data, symmetrise, n_nodes, n_cores,
 
          # Deviance for predictions of zero should be zero
         preds_log <- log(test_data[, i] / predictions[, i])
-        preds_log[is.infinite(preds_log)] <- 0
+        preds_log[is.infinite(preds_log) | is.nan(preds_log)] <- 0
         test_data_wzeros <- test_data
         test_data_wzeros[predictions[, i] == 0, i] <- 0
         Deviance[i] <- mean(2 * sum(test_data_wzeros[, i] *
@@ -468,7 +468,7 @@ cv_MRF_diag <- function(data, symmetrise, n_nodes, n_cores,
 
           # Deviance for predictions of zero should be zero
           preds_log <- log(test_data[, i] / predictions[, i])
-          preds_log[is.infinite(preds_log)] <- 0
+          preds_log[is.infinite(preds_log) | is.nan(preds_log)] <- 0
           test_data_wzeros <- test_data
           test_data_wzeros[predictions[, i] == 0, i] <- 0
           Deviance[i] <- mean(2 * sum(test_data_wzeros[, i] *

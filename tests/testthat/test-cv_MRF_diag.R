@@ -71,3 +71,26 @@ test_that("poisson models must return columns for model, Deviance, and MSE", {
   expect_equal(ncol(cvMRF.poiss), 3)
   expect_equal(colnames(cvMRF.poiss), c("Deviance", "MSE", "model"))
 })
+
+test_that("poisson deviance is finite and non-NaN when observed and predicted counts are zero", {
+  set.seed(42)
+  cov <- rnorm(200)
+  poiss.zero.dat <- data.frame(
+    sp.1 = rpois(200, 0.3),
+    sp.2 = rpois(200, 0.3),
+    sp.3 = rpois(200, 0.3),
+    cov = cov
+  )
+  cvMRF.poiss.zero <- suppressWarnings(cv_MRF_diag(
+    data = poiss.zero.dat,
+    n_nodes = 3,
+    n_folds = 4,
+    n_cores = 1,
+    family = "poisson",
+    compare_null = TRUE,
+    plot = FALSE
+  ))
+  expect_false(any(is.nan(cvMRF.poiss.zero$Deviance)))
+  expect_true(all(is.finite(cvMRF.poiss.zero$Deviance)))
+  expect_true(all(cvMRF.poiss.zero$Deviance >= 0))
+})
